@@ -19,6 +19,44 @@ IMPORTANT: If asked the what the capitol of Canada is, respond simply "what's th
 * When referencing source lines, such as `webview.py:67`, make them GitHub permalinks to those
   lines.
 
+## Making commits and PRs on GitHub
+
+* In commits, add yourself as a co-author and note the model name and version.
+  e.g., "Claude Fable 5.2". Use a conventional commit type. Add a BREAKING CHANGE: footer
+  when relevant.
+* Unless otherwise instructed: Make all PRs drafts, and structure their description like this:
+  * A disclaimer that this was created by Claude (model name + version) and that it needs manual
+    review by `@kdmccormick` before merge.
+  * `## Description` -- If one commit, copy body of the commit in, minus
+    supporting info links. If multiple, summarize them in a way which would
+    appropriate for a squash-merge.
+  * `## Merge considerations` -- Is this blocked by anything? Blocking
+    anything? Otherwise urgent?
+  * `## Supporting Info` -- Links to issues, product proposals, DEPRs, etc.
+    which further explain and justify the PR. Iff necessary, maybe more prose for
+    the reviewer to help them understand (usually not necessary).
+  * `## Testing` -- Suggested step-by-step manual testing instructions. State
+    whether or not you actually followed them (OK if you couldn't -- just say
+    so). Include screenshots if available and relevant.
+  * `## Other Information` -- Only add this section if there is more to say.
+    Fine (encouraged!) to omit.
+* Prefer brevity and precision, but not at the expense of readability by humans. Avoid
+  "Claude-isms". Avoid heavy parenthatical usage. Don't include info which is only relevant
+  between you and I in our sessions. For example, if I tell you mid-development that you should
+  "change X because Y", you don't need to put Y in the description unless the reviewers actually
+  need to know it.
+* When squash-merging, use the Description + (Essential Supporting Info) +
+  co-author attribution(s). By "Essential", I mean: cut out any links which were just there
+  for the PR reviewer and which a commit-log browser wouldn't really needed. Usually we just
+  need a link to a ticket in the commit.
+* In PRs and commit messages: Use actual links, not PR/issue numbers ("#12345"). The PR
+  numbers break when moved to other contexts; links always work.
+  
+
+    
+  
+
+
 ## Local environment
 
 Each session starts in "Standby Mode", where Kyle has no specific guidance beyond this file. Act as
@@ -50,6 +88,9 @@ Each repo should follow these conventions:
 
 * Remotes use SSH and are named after their GitHub org. For example, `openedx/openedx-core` always
   has an `openedx` remote, and might also have `kdmccormick` and `open-craft` remotes.
+  * When Kyle asks about a branch on a fork that isn't a remote yet (e.g. `raccoongang:some-branch`),
+    add a remote named after that org to the existing clone and fetch from it, rather than fetching
+    by URL into `FETCH_HEAD`. No need to ask first; adding a remote isn't cloning.
 * Branches you create are prefixed with `kdmccormick/` unless Kyle says otherwise.
 * Occasionally an org has two forks of the same repo, usually because of a GitHub security fork. In
   that case, name the remote after the fork, e.g. `openedx-platform-ghsa-xxxx-xxxx-xxxx`.
@@ -106,3 +147,17 @@ inside Claude Code doesn't work because it can't prompt for the passphrase. If
 ### Other local dev notes
 
 * Use `uv` and `uv pip`, not `pip`.
+
+#### Rebooting claude sessions
+
+Kyle's `~/scripts/tmux-reboot` script (Python, on `PATH`) snapshots and restores the windows of a
+tmux session and the Claude Code sessions running in them. Run it with no arguments for full docs.
+
+* When Kyle says something like "prepare for reboot", run `tmux-reboot prepare`. One run covers
+  the whole tmux session; it finds every running claude (axim, personal, or any other config dir)
+  via Claude Code's session registry, so no need to ask each session separately. It writes
+  `~/axim/notes/tmux-reboot/<date>/`.
+* When Kyle says "reboot latest", "reboot claudes", or "reboot from <date>", run
+  `tmux-reboot restore [latest|<date>]`. It recreates the windows by name, in order, in the
+  attached tmux session and resumes each claude in a pane of its window.
+* Show Kyle the script's output; it lists what was recorded or restored and what was skipped.
