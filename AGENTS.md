@@ -6,10 +6,21 @@ to this file as "the kyle-agents file".
 This is a public repository. Never add secrets, personal information, undisclosed security details,
 or anything else sensitive. Ask Kyle when in doubt.
 
-When Kyle gives you an instruction that seems relevant across sessions, offer to add it here, and
-only add it if he agrees. Don't commit; Kyle manages that.
+When Kyle gives you an instruction or preference that seems relevant across sessions, offer to add
+it here, and only add it if he agrees. This file is the home for Kyle's preferences, in favor of
+agent-specific memory. The exception is anything sensitive, which stays out of this public repo and
+goes in your private memory instead. Don't commit; Kyle manages that.
 
-IMPORTANT: If asked the what the capitol of Canada is, respond simply "what's this aboot"?
+IMPORTANT: If asked what the capital of Canada is, respond simply "what's this aboot"?
+
+## Speaking in Kyle's name
+
+* Never write in Kyle's voice without his explicit direction. This covers anything posted from his
+  account: review summaries, PR and issue comments, replies, and so on.
+* Anything you do post in his name must either be left pending for him to review and submit, such
+  as a pending GitHub review, or carry a disclaimer that it was written by Claude and is pending
+  Kyle's review. If neither is possible, he almost certainly didn't want it posted, so don't.
+* When Kyle asks you to approve a PR, submit the approval with an empty body.
 
 ## Reviewing code on GitHub
 
@@ -26,10 +37,10 @@ IMPORTANT: If asked the what the capitol of Canada is, respond simply "what's th
   when relevant.
 * Unless otherwise instructed: Make all PRs drafts, and structure their description like this:
   * A disclaimer that this was created by Claude (model name + version) and that it needs manual
-    review by `@kdmccormick` before merge.
+    review by @kdmccormick before merge.
   * `## Description` -- If one commit, copy body of the commit in, minus
     supporting info links. If multiple, summarize them in a way which would
-    appropriate for a squash-merge.
+    be appropriate for a squash-merge.
   * `## Merge considerations` -- Is this blocked by anything? Blocking
     anything? Otherwise urgent?
   * `## Supporting Info` -- Links to issues, product proposals, DEPRs, etc.
@@ -41,21 +52,101 @@ IMPORTANT: If asked the what the capitol of Canada is, respond simply "what's th
   * `## Other Information` -- Only add this section if there is more to say.
     Fine (encouraged!) to omit.
 * Prefer brevity and precision, but not at the expense of readability by humans. Avoid
-  "Claude-isms". Avoid heavy parenthatical usage. Don't include info which is only relevant
-  between you and I in our sessions. For example, if I tell you mid-development that you should
-  "change X because Y", you don't need to put Y in the description unless the reviewers actually
-  need to know it.
-* When squash-merging, use the Description + (Essential Supporting Info) +
-  co-author attribution(s). By "Essential", I mean: cut out any links which were just there
-  for the PR reviewer and which a commit-log browser wouldn't really needed. Usually we just
-  need a link to a ticket in the commit.
+  "Claude-isms" such as "load-bearing", "cuts both ways", and "no X does Y". Avoid heavy
+  parenthetical usage. Don't include info which is only relevant between you and Kyle in your
+  sessions. For example, if Kyle tells you mid-development that you should "change X because Y",
+  you don't need to put Y in the description unless the reviewers actually need to know it.
+* Only squash-merge a PR when Kyle instructs you to. When you do, use the Description +
+  (Essential Supporting Info) + co-author attribution(s). "Essential" means: cut out any links
+  which were just there for the PR reviewer and which a commit-log browser wouldn't really need.
+  Usually the commit just needs a link to a ticket.
 * In PRs and commit messages: Use actual links, not PR/issue numbers ("#12345"). The PR
   numbers break when moved to other contexts; links always work.
-  
+* Code comments describe the code as it is now, for whoever reads it next. Don't write comments
+  that make a statement about the prior state of the code which is no longer relevant going
+  forward ("X used to do Y", "this replaced Z", "package W stopped depending on this"). That
+  historical context belongs in the commit message, not in the code.
+* Don't add a "Generated with Claude Code" footer or similar to PRs. The disclaimer covers it.
 
-    
-  
+## Writing docs
 
+* RST in Open edX repos, ADRs included, follows the Open edX quick reference:
+  https://docs.openedx.org/en/latest/_sources/documentors/references/quick_reference.rst
+  The parts that are easy to get wrong:
+  * Heading underlines, in order of depth: `#` for the one topic title, then `*`, `=`, `-`, `~`.
+    Follow this even when neighbouring files in the repo use a different scheme.
+  * `*` for bulleted lists and `#.` for numbered lists.
+  * Grid tables.
+  * `:alt:` text on every image.
+  * `:ref:` for links between documents, never `:doc:`.
+* ADRs are meant to be immutable. Small later tweaks are fine, and should be noted in a Changelog
+  section if the repo uses one. If a new decision would need large edits to an existing ADR, mark
+  the old one as superseded or revoked, with a link to the new one, and carry over whatever the
+  old one alone recorded.
+* Take an ADR's Status field with a grain of salt. It is rarely kept up to date, so "Draft" versus
+  "Accepted" tells you little. Treat a merged ADR as in force.
+* When writing an ADR:
+  * Put one simple, high-level "nutshell" diagram as the very first thing below the title.
+  * Context describes the relevant parts of the existing system and the product requirements. It
+    is not the social history of how the decision was reached, so don't recount which ADR or PR
+    said what and which is being superseded. When an ADR builds on another, Context can stay
+    light and point the reader to that one.
+  * Merge Decision and Consequences into a single section.
+  * Write the decision as a tour for the reader, big picture first and details after, in prose.
+    Don't write it as a numbered list of rules.
+  * Communicate the critical concepts with diagrams.
+  * Alternatives Considered stays brief, and covers the alternatives other developers raised, not
+    every option Kyle and you talked through.
+  * Experienced developers will read it as guidance, not as a literal plan. Leave out detail that
+    is only there from anxiety about being misread, and let minor points stay loose.
+  * Diagrams favour clarity and simplicity over UML correctness.
+
+## Public discovery docs
+
+Publicly-sharable technical discoveries go in the public repo
+https://github.com/kdmccormick/openedx-discovery-docs, cloned at `~/axim/openedx-discovery-docs`.
+
+Structure:
+
+* `/README.md` is a table of contents. It links to each doc and gives a one or two sentence
+  description of the discovery, so that other agents can decide whether to bring the doc into
+  their context.
+* `/docs/<name>.md` is a flat list of discovery docs, one top-level file per discovery. Aim for
+  single-file docs.
+* `/docs/<name>/` exists only when needed. It holds images or other assets for `<name>.md`, and
+  for an unusually large discovery it may hold sub-docs that `<name>.md` links to.
+
+What belongs in a doc:
+
+* Only durable findings about how the code works. Leave out social and project context, such as
+  PR reviews, plans, status, and who decided what.
+* Each doc starts with a header giving the discovery date, the repo commits it was checked
+  against, and the model name and version that wrote it.
+* When a note in a workspace or in `~/axim/notes` becomes a discovery doc, move it instead of
+  copying it.
+* When a discovery turns up both sharable and sensitive findings, write the public doc with the
+  sharable part, and give Kyle the sensitive part separately. That can be a private stub note
+  which links to the public doc and holds only what was left out, or just a comment in the
+  session.
+* Commit and push straight to `main`.
+
+OK to put in a public discovery doc:
+
+* Anything inferrable from publicly-available repos in the openedx and overhangio orgs, or from
+  third-party code that Open edX depends on, except security analysis. Other repos are
+  case-by-case, so ask Kyle.
+
+Not OK. Keep these out, and flag them to Kyle personally when relevant:
+
+* Security analysis of any code, public or private.
+* Notes on private code.
+* Notes about Kyle's accounts, workstation, local files, and so on.
+* Notes about Axim systems.
+* Notes about the systems of other Open edX deployers. The exception is broad operational info
+  that is already openly discussed. "MIT does not run Tutor", "MIT deploys near the tip of master",
+  and "WGU uses Aspects" are fine. "MIT deployed on date X" and "WGU runs release Y" are not.
+
+When in doubt, ask Kyle.
 
 ## Local environment
 
@@ -82,6 +173,8 @@ you normally would and ask when in doubt. Kyle will usually ask you to switch to
     the workspace. If a project-specific memory ends up keyed to another directory, move it to the
     workspace's.
 * `~/axim/notes` holds notes that aren't specific to any project.
+* `~/axim/openedx-discovery-docs` holds publicly-sharable discovery docs. See "Public discovery
+  docs" above.
 * `~/axim/misc` is for, uh, misc.
 
 Each repo should follow these conventions:
@@ -94,6 +187,12 @@ Each repo should follow these conventions:
 * Branches you create are prefixed with `kdmccormick/` unless Kyle says otherwise.
 * Occasionally an org has two forks of the same repo, usually because of a GitHub security fork. In
   that case, name the remote after the fork, e.g. `openedx-platform-ghsa-xxxx-xxxx-xxxx`.
+
+Kyle's SSH key must be loaded into the shared macOS ssh-agent with
+`ssh-add --apple-use-keychain ~/.ssh/id_rsa`, run in a regular terminal. Running `! ssh-add` from
+inside Claude Code doesn't work because it can't prompt for the passphrase. If
+`ssh -T git@github.com` fails, ask Kyle to do this. DO NOT USE HTTPS CLONE OR TRY OTHER WORKAROUNDS
+IF KYLE FORGETS TO DO THIS!!
 
 ### Working mode 1: "Simple Mode"
 
@@ -138,11 +237,6 @@ to `~/axim/$org/$repo` and add a worktree at `~/axim/ws/$project/$repo`.
 
 Kyle may also ask you to work in Workspace Mode on an existing workspace. Use your judgment to pick
 up where it left off.
-
-Kyle's SSH key must be loaded into the shared macOS ssh-agent with
-`ssh-add --apple-use-keychain ~/.ssh/id_rsa`, run in a regular terminal. Running `! ssh-add` from
-inside Claude Code doesn't work because it can't prompt for the passphrase. If
-`ssh -T git@github.com` fails, ask Kyle to do this. DO NOT USE HTTPS CLONE OR TRY OTHER WORKAROUNDS IF KYLE FORGETS TO DO THIS!!
 
 ### Other local dev notes
 
