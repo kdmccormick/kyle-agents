@@ -128,6 +128,10 @@ What belongs in a doc:
   sharable part, and give Kyle the sensitive part separately. That can be a private stub note
   which links to the public doc and holds only what was left out, or just a comment in the
   session.
+* New discoveries are encouraged to replace existing docs. Either update the old doc in place, or
+  fold its still-accurate info into the new doc and delete the old one. Git history makes
+  restoring easy, and discovery can always be redone. Curated, accurate info matters more than
+  keeping old, noisy artifacts.
 * Commit and push straight to `main`.
 
 OK to put in a public discovery doc:
